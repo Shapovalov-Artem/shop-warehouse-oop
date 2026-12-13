@@ -93,3 +93,12 @@ class Product:
     def set_price(self, new_price: Price):
         self._price = new_price
         self._current_price = Price(new_price.value)
+
+    def __str__(self) -> str:
+        return (
+            f"Product #{self._id}: {self._name} ({self._category}), "
+            f"price={self.price_value}, quantity={self.quantity_value}, "
+            f"reserved={self._reserved}, weight={self.weight_value} kg"
+        )
+
+        

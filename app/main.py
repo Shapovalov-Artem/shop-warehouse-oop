@@ -5,6 +5,7 @@ from product_factory import (SmartphoneFactory, LaptopFactory, TShirtFactory,
                              JacketFactory, MilkFactory, BreadFactory)
 from shop_facade import ShopFacade
 from shop_config import default_deliveries, default_discounts
+from logging_system.logging_proxy import LoggingProxy
 
 SHOP_ERRORS = (ValueError, OverflowError, RuntimeError, IndexError)
 
@@ -19,9 +20,10 @@ FACTORIES = {
 
 
 def build_shop(main_size: int = 10, reserve_size: int = 5, max_active: int = 5):
+    proxy = LoggingProxy()
     deliveries = default_deliveries()
     shop = ShopFacade(Warehouse(main_size), Warehouse(reserve_size),
-                      OrderManager(max_active), deliveries, default_discounts())
+                      OrderManager(max_active, proxy), deliveries, default_discounts(), proxy)
     return shop, deliveries
 
 
@@ -93,6 +95,16 @@ def parse_items(raw: str) -> list:
 def split_names(raw: str) -> tuple:
     return tuple(x for x in raw.replace(",", " ").split() if x)
 
+def set_logger_dialog(shop):
+    logger_type = input("Логгер (console / file / null): ")
+    filename = input("Имя файла: ") if logger_type.strip().lower() == "file" else None
+    shop.set_logger(logger_type, filename)
+    print("Логгер переключён")
+
+
+def set_format_dialog(shop):
+    shop.set_format(input("Формат (text / json / csv): "))
+    print("Формат переключён")
 
 def add_product_dialog(shop):
     for key, (title, _) in FACTORIES.items():
@@ -188,6 +200,10 @@ MENU = [
     ("Прочее", [
         ("16", "Статистика", lambda shop: print_statistics(shop)),
         ("17", "Настройки", lambda shop: print_settings(shop)),
+    ]),
+    ("Логирование", [
+        ("18", "Выбрать логгер", set_logger_dialog),
+        ("19", "Выбрать формат", set_format_dialog),
     ]),
 ]
 

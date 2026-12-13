@@ -56,3 +56,16 @@ class Warehouse:
         for p in self._products:
             if p.id == id_: return p
         return None
+
+    def __str__(self) -> str:
+        header = f"Склад: {len(self._products)}/{self._max_size} поз."
+        if not self._products:
+            return header + "\n  (пусто)"
+        rows = [header]
+        for product in self._products:
+            rows.append(
+                f"  #{product.id} {product.name}: {product.price_value} руб., "
+                f"остаток={product.quantity_value}, резерв={product.reserved}, "
+                f"доступно={product.available}"
+            )
+        return "\n".join(rows)

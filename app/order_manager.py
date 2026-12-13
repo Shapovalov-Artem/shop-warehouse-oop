@@ -5,10 +5,13 @@ from order_event import OrderEvent
 from order_status import OrderStatus, status_to_string
 from customer import Customer
 from product import Product
-
+from logging_system.interfaces import ILogger
+from logging_system.log_event import LogEvent
+from logging_system.loggers import NullLogger
 
 class OrderManager(IObserver):
-    def __init__(self, max_active_orders: int = 5):
+    def __init__(self, max_active_orders: int = 5, logger: ILogger | None = None):
+        self._logger = logger if logger is not None else NullLogger()
         self._max_active_orders = max_active_orders
         self._turnover = 0
         self._orders: dict[int, Order] = {}
@@ -25,6 +28,9 @@ class OrderManager(IObserver):
     def __enter__(self): return self
     def __exit__(self, *exc): self.close()
 
+    def _log(self, message: str):
+        self._logger.log(LogEvent.create("INFO", "ORDER", message))
+
     def create_order(self, customer: Customer, items: list[Product]) -> Order:
         if customer is None: raise ValueError("Не указан клиент")
         if self._active_orders.get(customer.id, 0) >= self._max_active_orders:
@@ -37,6 +43,7 @@ class OrderManager(IObserver):
         self._active_orders[customer.id] = self._active_orders.get(customer.id, 0) + 1
         self._active_ids.add(order.id)
         self._orders[order.id] = order
+        self._log(f"Order #{order.id} created, status {status_to_string(order.status)}")
         return order
 
     def get_order(self, order_id: int) -> Order:
@@ -82,8 +89,8 @@ class OrderManager(IObserver):
 
     def on_order_event(self, event: OrderEvent):
         order = self.get_order(event.order_id)
-        print(f"  [OrderManager] заказ #{order.id}: "
-              f"{status_to_string(event.old_status)} -> {status_to_string(event.new_status)}")
+        self._log(f"Order #{order.id}: status {status_to_string(event.old_status)} "
+                  f"-> {status_to_string(event.new_status)}")
         if event.new_status == OrderStatus.Paid:
             amount, bonus = order.total_price, order.cashback
             self._paid[order.id] = (amount, bonus)
