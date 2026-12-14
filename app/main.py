@@ -95,6 +95,20 @@ def parse_items(raw: str) -> list:
 def split_names(raw: str) -> tuple:
     return tuple(x for x in raw.replace(",", " ").split() if x)
 
+def save_dialog(shop):
+    filename = input("Имя файла: ")
+    shop.save_shop(filename)
+    print(f"Сохранено в {filename.strip()}")
+
+
+def load_dialog(shop):
+    filename = input("Имя файла: ")
+    if input("Текущее состояние будет заменено. Продолжить? (y/n): ").strip().lower() != "y":
+        print("Загрузка отменена")
+        return
+    shop.load_shop(filename)
+    print(f"Загружено из {filename.strip()}")
+
 def set_logger_dialog(shop):
     logger_type = input("Логгер (console / file / null): ")
     filename = input("Имя файла: ") if logger_type.strip().lower() == "file" else None
@@ -204,6 +218,10 @@ MENU = [
     ("Логирование", [
         ("18", "Выбрать логгер", set_logger_dialog),
         ("19", "Выбрать формат", set_format_dialog),
+    ]),
+    ("Сохранение", [
+        ("20", "Сохранить состояние (save)", save_dialog),
+        ("21", "Загрузить состояние (load)", load_dialog),
     ]),
 ]
 

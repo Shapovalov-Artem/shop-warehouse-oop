@@ -8,6 +8,7 @@ from shop_mediator import ShopMediator
 from warehouse import Warehouse
 from warehouse_commands import *
 from order_commands import *
+from save_load_commands import SaveShopCommand, LoadShopCommand
 
 
 class ShopFacade:
@@ -16,6 +17,7 @@ class ShopFacade:
         self._mediator = ShopMediator(main, reserve, manager, deliveries, discounts)
         self._invoker = CommandInvoker()
         self._logger = logger if logger is not None else LoggingProxy()
+        self._observers = []
 
 
     def _log(self, level: str, source: str, message: str):
@@ -134,3 +136,28 @@ class ShopFacade:
     def settings(self):
         self._log("INFO", "USER", "settings")
         return self._mediator.settings()
+
+    # ---------- сохранение и загрузка ----------
+    def create_memento(self):
+        return self._mediator.create_memento()
+
+    def restore(self, memento):
+        self._mediator.restore(memento)
+        self.notify_observers()
+
+    def add_observer(self, callback):
+        self._observers.append(callback)
+
+    def notify_observers(self):
+        for callback in self._observers:
+            callback()
+
+    def save_shop(self, filename: str):
+        command = SaveShopCommand(self._mediator, self, filename)
+        self._run(command, f"save {filename}")
+        self._log("INFO", "SAVE", f"Состояние магазина сохранено в {filename}")
+
+    def load_shop(self, filename: str):
+        command = LoadShopCommand(self._mediator, self, filename)
+        self._run(command, f"load {filename}")
+        self._log("INFO", "LOAD", f"Состояние магазина загружено из {filename}")

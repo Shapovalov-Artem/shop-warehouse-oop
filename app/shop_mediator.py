@@ -4,6 +4,8 @@ from order_manager import OrderManager
 from order_status import OrderStatus
 from product import Product
 from warehouse import Warehouse
+from shop_memento import ShopMemento
+from shop_state import create_state, restore_state
 
 class ShopMediator:
 
@@ -14,6 +16,12 @@ class ShopMediator:
         self._reservations: dict[int, list[tuple[int, int]]] = {}
         self._deliveries =  deliveries
         self._discounts = discounts
+
+    def create_memento(self) -> ShopMemento:
+        return ShopMemento.from_data(create_state(self))
+    
+    def restore(self, memento: ShopMemento):
+        restore_state(self, memento.data)
 
     def warehouse_is_full(self) -> bool: return self._main.is_full()
     def find_product(self, product_id: int): return self._main.find_by_id(product_id)

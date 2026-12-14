@@ -1,0 +1,4 @@
+SHOP_SAVE_V1
+1
+2436134835
+{"customers":[],"discounts":[{"key":"percent","name":"Скидка 10%"},{"key":"cashback","name":"Cashback 5%"},{"key":"free_delivery","name":"Бесплатная доставка"},{"key":"gift","name":"Подарок (булочка)"}],"orders":[],"products":[{"category":"Electronics","id":1,"name":"apple","price":1000,"type":"Smartphone","weight":1.0},{"category":"Clothing","id":2,"name":"demix","price":50,"type":"TShirt","weight":0.3}],"service":{"next_product_id":3,"paid":[],"reservations":[],"turnover":0},"settings":{"main_capacity":10,"max_active_orders":5,"reserve_capacity":5},"stock":[{"product_id":1,"quantity":1,"reserved":0,"warehouse":"main"},{"product_id":2,"quantity":5,"reserved":0,"warehouse":"main"}]}
